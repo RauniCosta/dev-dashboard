@@ -79,7 +79,7 @@ class TestDevDashboard(unittest.TestCase):
                 {
                     "session_id": "sess-1",
                     "model": {"display_name": "Gemini Pro", "effort": "high"},
-                    "workspace": {"current_dir": "/home/rauni/dev/projects/dev-dashboard"},
+                    "workspace": {"current_dir": "/tmp/dev-dashboard-test"},
                     "context_window": {
                         "context_window_size": 200_000,
                         "total_input_tokens": 10_000,

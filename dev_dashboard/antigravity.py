@@ -241,6 +241,7 @@ class AntigravityCollector:
         w5 = [0, 0, 0]  # [input, cache, output]
         day = [0, 0, 0]
         w7 = [0, 0, 0]
+        oldest_5h_ts: float | None = None
         by_model_7d: dict[str, int] = {}
         transcript_turns_found = 0
 
@@ -262,6 +263,8 @@ class AntigravityCollector:
                     w5[0] += t_in
                     w5[1] += t_cache
                     w5[2] += t_out
+                    if oldest_5h_ts is None or ts < oldest_5h_ts:
+                        oldest_5h_ts = ts
 
         source = "transcripts"
 
@@ -318,8 +321,17 @@ class AntigravityCollector:
                 "remaining_tokens": max(0, limit - counted),
             }
 
+        w5_bucket = _bucket(w5, lim_5h)
+        if oldest_5h_ts is not None:
+            release_ts = oldest_5h_ts + 5 * 3600
+            w5_bucket["next_release_s"] = max(0, int(release_ts - now_wall))
+            w5_bucket["next_release_at"] = datetime.fromtimestamp(release_ts).strftime("%H:%M")
+        else:
+            w5_bucket["next_release_s"] = None
+            w5_bucket["next_release_at"] = None
+
         usage = {
-            "window_5h": _bucket(w5, lim_5h),
+            "window_5h": w5_bucket,
             "today": _bucket(day, lim_day),
             "window_7d": _bucket(w7, lim_7d),
             "by_model_7d": sorted(by_model_7d.items(), key=lambda kv: kv[1], reverse=True)[:4],

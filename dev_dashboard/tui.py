@@ -259,7 +259,7 @@ class DashboardTUI:
             self._safe_add(win, r, x + 2, "SWP ", curses.A_BOLD)
             bar_w = max(8, min(18, inner_w - 28))
             self._draw_bar(win, r, x + 6, bar_w, mem["swap_pct"], warn=50.0, crit=80.0)
-            info = f" {mem['swap_pct']:5.1f}% {sw_used:.2f}/{sw_tot:.2f}G (Buf {cache_g:.1f}G)"
+            info = f" {mem['swap_pct']:4.0f}% {sw_used:.1f}/{sw_tot:.1f}G Buf:{cache_g:.1f}G"
             self._safe_add(win, r, x + 6 + bar_w, info[: max(0, inner_w - 4 - bar_w)], curses.A_DIM)
             r += 1
 
@@ -290,7 +290,8 @@ class DashboardTUI:
             st_attr = curses.color_pair(2) if net["state"] == "UP" else curses.A_DIM
             prefix = f"NET {net['name'][:8]:<8} {net['state'][:4]:<4}"
             self._safe_add(win, r, x + 2, prefix, st_attr)
-            rest = f" {net['ipv4']:<15} D:{format_rate(net['rx_kbps'])} U:{format_rate(net['tx_kbps'])}"
+            ip_s = f" {net['ipv4']}" if net["ipv4"] != "-" else ""
+            rest = f"{ip_s} D:{format_rate(net['rx_kbps'])} U:{format_rate(net['tx_kbps'])}"
             self._safe_add(win, r, x + 2 + len(prefix), rest[: max(0, inner_w - len(prefix))], curses.A_NORMAL)
             r += 1
 
@@ -382,10 +383,14 @@ class DashboardTUI:
         # Bottom summary lines inside Antigravity panel
         if r < max_r:
             w5 = usage["window_5h"]
-            cache_s = f" | Cache:{format_tokens(w5.get('cache_read_tokens', 0))}" if w5.get("cache_read_tokens", 0) else ""
+            cache_s = f" | C:{format_tokens(w5.get('cache_read_tokens', 0))}" if w5.get("cache_read_tokens", 0) else ""
+            rel_s = ""
+            if w5.get("next_release_s") is not None:
+                rm_h, rm_m = divmod(int(w5["next_release_s"]) // 60, 60)
+                rel_s = f" | Lib:{rm_h}h{rm_m:02d}m"
             line = (
-                f"5h Novos In:{format_tokens(w5['input_tokens'])} Out:{format_tokens(w5['output_tokens'])}"
-                f"{cache_s}"
+                f"5h In:{format_tokens(w5['input_tokens'])} Out:{format_tokens(w5['output_tokens'])}"
+                f"{cache_s}{rel_s}"
             )
             self._safe_add(win, r, x + 2, line[:inner_w], curses.A_DIM)
             r += 1
@@ -393,9 +398,9 @@ class DashboardTUI:
         if r < max_r:
             has_src = agy.get("data_source", "none") != "none" or agy["hook_installed"]
             tip = (
-                "Barras=In+Out (meta local) | Cota real: /usage no agy"
+                "Meta local (In+Out) | Cota real: /usage"
                 if has_src
-                else "Aguardando conversas do Antigravity (pressione [a])"
+                else "Aguardando conversas do Antigravity ([a])"
             )
             self._safe_add(win, r, x + 2, tip[:inner_w], curses.A_DIM)
 

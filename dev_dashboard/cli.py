@@ -80,9 +80,13 @@ def print_text_snapshot(snap: dict[str, Any]) -> None:
     )
     w5 = u["window_5h"]
     w7 = u["window_7d"]
+    rel_s = ""
+    if w5.get("next_release_s") is not None:
+        rm_h, rm_m = divmod(int(w5["next_release_s"]) // 60, 60)
+        rel_s = f" | Libera 5h: {w5['next_release_at']} ({rm_h}h{rm_m:02d}m)"
     print(
         f"  Tokens 5h (In+Out): {format_tokens(w5['total_tokens'])}/{format_tokens(w5['limit_tokens'])} ({w5['used_pct']}%) "
-        f"[In:{format_tokens(w5['input_tokens'])} Out:{format_tokens(w5['output_tokens'])} | Cache:{format_tokens(w5.get('cache_read_tokens', 0))}] | "
+        f"[In:{format_tokens(w5['input_tokens'])} Out:{format_tokens(w5['output_tokens'])} | Cache:{format_tokens(w5.get('cache_read_tokens', 0))}]{rel_s} | "
         f"7d: {format_tokens(w7['total_tokens'])}/{format_tokens(w7['limit_tokens'])} ({w7['used_pct']}%)"
     )
     print(
