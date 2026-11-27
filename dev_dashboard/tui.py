@@ -360,7 +360,7 @@ class DashboardTUI:
                 self._safe_add(win, r, x + 2, "CTX  Sem telemetria ativa ainda", curses.A_DIM)
             r += 1
 
-        # Rolling windows: 5h, Today, 7d
+        # Rolling windows: 5h, Today, 7d (effective In+Out vs local budget)
         windows = [
             ("5H  ", usage["window_5h"]),
             ("DIA ", usage["today"]),
@@ -382,10 +382,10 @@ class DashboardTUI:
         # Bottom summary lines inside Antigravity panel
         if r < max_r:
             w5 = usage["window_5h"]
-            cache_s = f" C:{format_tokens(w5.get('cache_read_tokens', 0))}" if w5.get("cache_read_tokens", 0) else ""
+            cache_s = f" | Cache:{format_tokens(w5.get('cache_read_tokens', 0))}" if w5.get("cache_read_tokens", 0) else ""
             line = (
-                f"5h In:{format_tokens(w5['input_tokens'])}{cache_s} Out:{format_tokens(w5['output_tokens'])} "
-                f"| Conv:{agy['brain_conversations_count']}"
+                f"5h Novos In:{format_tokens(w5['input_tokens'])} Out:{format_tokens(w5['output_tokens'])}"
+                f"{cache_s}"
             )
             self._safe_add(win, r, x + 2, line[:inner_w], curses.A_DIM)
             r += 1
@@ -393,7 +393,7 @@ class DashboardTUI:
         if r < max_r:
             has_src = agy.get("data_source", "none") != "none" or agy["hook_installed"]
             tip = (
-                "Cota oficial: pressione [a] e use /usage ou /quota"
+                "Barras=In+Out (meta local) | Cota real: /usage no agy"
                 if has_src
                 else "Aguardando conversas do Antigravity (pressione [a])"
             )

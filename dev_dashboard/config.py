@@ -18,9 +18,10 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "projects_dir": str(Path.home() / "dev" / "projects"),
     "antigravity_dir": str(Path.home() / ".gemini" / "antigravity-cli"),
     "token_limits": {
-        "rolling_5h_tokens": 5_000_000,
-        "daily_tokens": 15_000_000,
-        "weekly_tokens": 50_000_000,
+        "rolling_5h_tokens": 2_000_000,
+        "daily_tokens": 6_000_000,
+        "weekly_tokens": 25_000_000,
+        "count_cache_in_limit": False,
         "default_context_window": 1_000_000,
         "context_warn_pct": 75,
         "quota_warn_pct": 80,

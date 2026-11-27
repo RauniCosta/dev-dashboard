@@ -297,20 +297,25 @@ class AntigravityCollector:
         elif transcript_turns_found == 0:
             source = "none"
 
-        lim_5h = max(1, int(self._limits.get("rolling_5h_tokens", 5_000_000)))
-        lim_day = max(1, int(self._limits.get("daily_tokens", 15_000_000)))
-        lim_7d = max(1, int(self._limits.get("weekly_tokens", 50_000_000)))
+        lim_5h = max(1, int(self._limits.get("rolling_5h_tokens", 2_000_000)))
+        lim_day = max(1, int(self._limits.get("daily_tokens", 6_000_000)))
+        lim_7d = max(1, int(self._limits.get("weekly_tokens", 25_000_000)))
+        count_cache = bool(self._limits.get("count_cache_in_limit", False))
 
         def _bucket(vals: list[int], limit: int) -> dict[str, Any]:
-            tot = vals[0] + vals[1] + vals[2]
+            effective = vals[0] + vals[2]  # New input + output (excludes prompt cache hits)
+            raw_total = vals[0] + vals[1] + vals[2]
+            counted = raw_total if count_cache else effective
             return {
                 "input_tokens": vals[0],
                 "cache_read_tokens": vals[1],
                 "output_tokens": vals[2],
-                "total_tokens": tot,
+                "effective_tokens": effective,
+                "raw_total_tokens": raw_total,
+                "total_tokens": counted,
                 "limit_tokens": limit,
-                "used_pct": round(min(100.0, (tot / limit) * 100.0), 1),
-                "remaining_tokens": max(0, limit - tot),
+                "used_pct": round(min(100.0, (counted / limit) * 100.0), 1),
+                "remaining_tokens": max(0, limit - counted),
             }
 
         usage = {

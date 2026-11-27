@@ -81,8 +81,8 @@ def print_text_snapshot(snap: dict[str, Any]) -> None:
     w5 = u["window_5h"]
     w7 = u["window_7d"]
     print(
-        f"  Tokens 5h: {format_tokens(w5['total_tokens'])}/{format_tokens(w5['limit_tokens'])} ({w5['used_pct']}%) "
-        f"[In:{format_tokens(w5['input_tokens'])} Cache:{format_tokens(w5.get('cache_read_tokens', 0))} Out:{format_tokens(w5['output_tokens'])}] | "
+        f"  Tokens 5h (In+Out): {format_tokens(w5['total_tokens'])}/{format_tokens(w5['limit_tokens'])} ({w5['used_pct']}%) "
+        f"[In:{format_tokens(w5['input_tokens'])} Out:{format_tokens(w5['output_tokens'])} | Cache:{format_tokens(w5.get('cache_read_tokens', 0))}] | "
         f"7d: {format_tokens(w7['total_tokens'])}/{format_tokens(w7['limit_tokens'])} ({w7['used_pct']}%)"
     )
     print(

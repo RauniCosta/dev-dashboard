@@ -221,7 +221,9 @@ class TestDevDashboard(unittest.TestCase):
             )
             first = collector.collect(agy_processes=[{"pid": 1}])
             self.assertEqual(first["data_source"], "transcripts")
-            self.assertEqual(first["usage"]["window_5h"]["total_tokens"], 26_000)
+            # Default budget counts effective tokens (In + Out), keeping Cache separate
+            self.assertEqual(first["usage"]["window_5h"]["total_tokens"], 6_000)
+            self.assertEqual(first["usage"]["window_5h"]["raw_total_tokens"], 26_000)
             self.assertEqual(first["usage"]["window_5h"]["cache_read_tokens"], 20_000)
             self.assertEqual(first["active_session"]["context_tokens"], 26_000)
             self.assertEqual(first["active_session"]["model"], "gemini-4-neon-high")
@@ -245,7 +247,8 @@ class TestDevDashboard(unittest.TestCase):
                 )
             collector._last_scan_mono = 0.0
             second = collector.collect(agy_processes=[{"pid": 1}])
-            self.assertEqual(second["usage"]["window_5h"]["total_tokens"], 60_000)
+            self.assertEqual(second["usage"]["window_5h"]["total_tokens"], 10_000)
+            self.assertEqual(second["usage"]["window_5h"]["raw_total_tokens"], 60_000)
             self.assertEqual(second["active_session"]["context_tokens"], 34_000)
             self.assertEqual(second["active_session"]["turns"], 2)
 

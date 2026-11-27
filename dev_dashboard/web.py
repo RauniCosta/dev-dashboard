@@ -117,11 +117,11 @@ async function refresh() {
     } else {
       agyHtml += `<div class="dim" style="margin:6px 0">Aguardando conversas ativas do Antigravity.</div>`;
     }
-    [['Janela 5h', u.window_5h], ['Hoje (24h)', u.today], ['Semanal (7d)', u.window_7d]].forEach(([lbl,b]) => {
+    [['Meta 5h (In+Out)', u.window_5h], ['Meta Hoje (24h)', u.today], ['Meta Semanal (7d)', u.window_7d]].forEach(([lbl,b]) => {
       agyHtml += `<div class="row"><span>${lbl}</span><span>${b.used_pct}% (${fmtTok(b.total_tokens)} / ${fmtTok(b.limit_tokens)})</span></div>${bar(b.used_pct,80,95)}`;
     });
     const w5 = u.window_5h;
-    agyHtml += `<div class="dim">5h In:${fmtTok(w5.input_tokens)} | Cache:${fmtTok(w5.cache_read_tokens||0)} | Out:${fmtTok(w5.output_tokens)}</div>`;
+    agyHtml += `<div class="dim">5h Novos: In ${fmtTok(w5.input_tokens)} + Out ${fmtTok(w5.output_tokens)} | Cache (reuso): ${fmtTok(w5.cache_read_tokens||0)}</div>`;
     document.getElementById('agy').innerHTML = agyHtml;
 
     const ports = rt.listening_ports.map(p=>`:${p.port}(${p.proc})`).join(' ') || 'nenhuma';
